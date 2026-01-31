@@ -1,7 +1,7 @@
 import express from 'express'; //{ application }
 import 'dotenv/config';
 import cors from 'cors';
-
+import { errors } from 'celebrate';
 import { connectMongoDB } from './db/connectMongoDB.js';
 import { logger } from './middleware/logger.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
@@ -29,7 +29,8 @@ app.use(studentsRoutes);
 
 // Middleware 404 - маршрут не знайдено(після всіх маршрутів)
 app.use(notFoundHandler);
-
+// обробка помилок від celebrate (валідація)
+app.use(errors());
 // Middleware для обробки помилок, Error — якщо під час запиту виникла помилка
 app.use(errorHandler);
 
