@@ -3,8 +3,51 @@ import createHttpError from 'http-errors';
 import { Student } from '../models/students.js';
 
 export const getStudents = async (req, res) => {
-  const students = await Student.find();
-  res.status(200).json(students);
+  // Отримуємо параметри запиту
+  const {
+    page = 1,
+    perPage = 10,
+    gender,
+    minAvgMark,
+    sortBy = '_id',
+    sortOrder = 'asc',
+    search,
+  } = req.query;
+
+  const skip = (page - 1) * perPage;
+
+  // Створюємо базовий запит до колекції
+  const studentsQuery = Student.find();
+
+  // Текстовий пошук по name (працює лише якщо створено текстовий індекс)
+  if (search) {
+    studentsQuery.where({ $text: { $search: search } });
+  }
+
+  // Фільтр за статтю
+  if (gender) {
+    studentsQuery.where('gender').equals(gender);
+  }
+
+  // Фільтр за середнім балом
+  if (minAvgMark) {
+    studentsQuery.where('avgMark').gte(minAvgMark);
+  }
+
+  // Виконуємо одразу два запити паралельно, // Пагінація + сортування
+  const [totalItems, students] = await Promise.all([
+    studentsQuery.clone().countDocuments(),
+    studentsQuery
+      .skip(skip)
+      .limit(perPage)
+      // Додамєдо сортування в ланцюжок методів квері
+      .sort({ [sortBy]: sortOrder }),
+  ]);
+
+  // Обчислюємо загальну кількість «сторінок»
+  const totalPages = Math.ceil(totalItems / perPage);
+
+  res.status(200).json({ page, perPage, totalItems, totalPages, students });
 };
 
 // Додаємо третій параметр next до контролера
