@@ -1,12 +1,14 @@
 import express from 'express'; //{ application }
 import 'dotenv/config';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { errors } from 'celebrate';
 import { connectMongoDB } from './db/connectMongoDB.js';
 import { logger } from './middleware/logger.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
+import authRoutes from './routes/authRoutes.js';
 import studentsRoutes from './routes/studentsRoutes.js';
 
 const app = express();
@@ -24,7 +26,9 @@ app.use(
   }),
 ); // 2. Парсинг JSON-тіла
 app.use(cors()); // Дозволяє запити з будь-яких джерел
+app.use(cookieParser());
 
+app.use(authRoutes);
 app.use(studentsRoutes);
 
 // Middleware 404 - маршрут не знайдено(після всіх маршрутів)
