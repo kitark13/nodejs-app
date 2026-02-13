@@ -10,6 +10,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './routes/authRoutes.js';
 import studentsRoutes from './routes/studentsRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 const app = express();
 // const PORT = 3000;
@@ -30,6 +31,7 @@ app.use(cookieParser());
 
 app.use(authRoutes);
 app.use(studentsRoutes);
+app.use(userRoutes);
 
 // Middleware 404 - маршрут не знайдено(після всіх маршрутів)
 app.use(notFoundHandler);
